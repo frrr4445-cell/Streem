@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cinema Stream — Watch Movies Online</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #0a0e1a;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0e1a; }
+    ::-webkit-scrollbar-thumb { background: #06b6d4; border-radius: 3px; }
+
+    /* ── CSS Variables ── */
+    :root {
+      --cyan:    #06b6d4;
+      --cyan2:   #0891b2;
+      --red:     #ef4444;
+      --gold:    #f59e0b;
+      --bg0:     #0a0e1a;
+      --bg1:     #0f1623;
+      --bg2:     #141b2d;
+      --bg3:     #1e2a42;
+      --border:  rgba(255,255,255,.08);
+      --glass:   rgba(255,255,255,.04);
+    }
+
+    /* ── Gradient text ── */
+    .grad-text {
+      background: linear-gradient(135deg, #06b6d4 0%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Header ── */
+    #header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 90;
+      background: linear-gradient(to bottom, rgba(10,14,26,.97) 0%, rgba(10,14,26,.6) 80%, transparent 100%);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: background .3s;
+    }
+    .header-inner {
+      max-width: 1400px; margin: 0 auto;
+      display: flex; align-items: center; gap: 1.5rem;
+      padding: .9rem 1.5rem;
+    }
+    .logo {
+      display: flex; align-items: center; gap: .55rem;
+      text-decoration: none; flex-shrink: 0;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, #06b6d4, #6366f1);
+      border-radius: 10px;
+      display: grid; place-items: center;
+      font-size: 16px; color: #fff;
+      box-shadow: 0 0 18px rgba(6,182,212,.45);
+    }
+    .logo-text { font-size: 1.15rem; font-weight: 700; color: #fff; white-space: nowrap; }
+
+    .nav-links {
+      display: flex; gap: 1.75rem; list-style: none;
+    }
+    .nav-links a {
+      color: #94a3b8; font-size: .875rem; font-weight: 500;
+      text-decoration: none; transition: color .2s; white-space: nowrap;
+    }
+    .nav-links a:hover, .nav-links a.active { color: #fff; }
+    .nav-links a.active { position: relative; }
+    .nav-links a.active::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 2px; background: var(--cyan); border-radius: 1px;
+    }
+
+    /* search */
+    .search-wrap {
+      flex: 1; max-width: 320px; position: relative;
+    }
+    .search-wrap input {
+      width: 100%; padding: .55rem 1rem .55rem 2.5rem;
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 10px; color: #f1f5f9; font-family: inherit; font-size: .85rem;
+      transition: border-color .2s, box-shadow .2s; outline: none;
+    }
+    .search-wrap input::placeholder { color: #64748b; }
+    .search-wrap input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(6,182,212,.15);
+    }
+    .search-wrap .si {
+      position: absolute; left: .75rem; top: 50%; transform: translateY(-50%);
+      color: #64748b; font-size: .85rem; pointer-events: none;
+    }
+    .search-dropdown {
+      display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+      background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; z-index: 50;
+      box-shadow: 0 20px 40px rgba(0,0,0,.5);
+    }
+    .search-dropdown.open { display: block; }
+    .sdrop-item {
+      display: flex; align-items: center; gap: .75rem;
+      padding: .65rem 1rem; cursor: pointer;
+      transition: background .15s;
+    }
+    .sdrop-item:hover { background: var(--bg3); }
+    .sdrop-item img { width: 36px; height: 50px; object-fit: cover; border-radius: 5px; }
+    .sdrop-item .info p { font-size: .82rem; font-weight: 600; }
+    .sdrop-item .info span { font-size: .72rem; color: #64748b; }
+
+    /* header right */
+    .h-actions { display: flex; align-items: center; gap: .75rem; margin-left: auto; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: var(--bg3); border: 1px solid var(--border);
+      color: #94a3b8; cursor: pointer; font-size: .9rem;
+      transition: background .2s, color .2s, border-color .2s;
+    }
+    .icon-btn:hover { background: var(--bg2); color: #fff; border-color: var(--cyan); }
+    .btn-primary {
+      padding: .5rem 1.4rem; background: var(--cyan); color: #000;
+      border: none; border-radius: 10px; font-family: inherit; font-size: .85rem;
+      font-weight: 700; cursor: pointer; white-space: nowrap;
+      transition: background .2s, transform .15s;
+    }
+    .btn-primary:hover { background: var(--cyan2); transform: translateY(-1px); }
+
+    /* hamburger */
+    .ham { display: none; }
+
+    /* ── Mobile nav ── */
+    #mobile-nav {
+      display: none;
+      position: fixed; inset: 0; z-index: 89;
+      background: rgba(10,14,26,.97); backdrop-filter: blur(20px);
+      flex-direction: column; align-items: center; justify-content: center; gap: 2rem;
+    }
+    #mobile-nav.open { display: flex; }
+    #mobile-nav a {
+      color: #fff; font-size: 1.5rem; font-weight: 600;
+      text-decoration: none; transition: color .2s;
+    }
+    #mobile-nav a:hover { color: var(--cyan); }
+
+    /* ── Hero ── */
+    #hero {
+      position: relative; min-height: 640px; height: 90vh; max-height: 800px;
+      margin-top: 0; overflow: hidden;
+      display: flex; align-items: flex-end;
+    }
+    #hero-bg {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center top;
+      transition: background-image .6s;
+    }
+    #hero-bg::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        to right,
+        rgba(10,14,26,.97) 0%,
+        rgba(10,14,26,.75) 45%,
+        rgba(10,14,26,.15) 100%
+      ),
+      linear-gradient(
+        to top,
+        rgba(10,14,26,1) 0%,
+        rgba(10,14,26,.4) 40%,
+        transparent 100%
+      );
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      max-width: 1400px; margin: 0 auto; width: 100%;
+      padding: 3rem 1.5rem 4rem;
+      display: flex; gap: 2rem; align-items: flex-end;
+    }
+    .hero-text { flex: 1; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: .4rem;
+      background: rgba(6,182,212,.15); border: 1px solid rgba(6,182,212,.3);
+      color: var(--cyan); padding: .3rem .75rem; border-radius: 20px;
+      font-size: .75rem; font-weight: 600; margin-bottom: 1rem;
+      text-transform: uppercase; letter-spacing: .05em;
+    }
+    .hero-title {
+      font-size: clamp(2.2rem, 5vw, 4rem); font-weight: 800;
+      line-height: 1.1; margin-bottom: .75rem;
+    }
+    .hero-meta {
+      display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+      font-size: .82rem; color: #94a3b8; margin-bottom: 1.5rem;
+    }
+    .hero-meta .dot { width: 4px; height: 4px; border-radius: 50%; background: #475569; }
+    .hero-meta .rating { color: var(--gold); display: flex; align-items: center; gap: .25rem; }
+    .hero-desc {
+      font-size: .9rem; line-height: 1.75; color: #94a3b8;
+      max-width: 520px; margin-bottom: 2rem;
+    }
+    .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-watch {
+      display: flex; align-items: center; gap: .6rem;
+      padding: .75rem 2rem; background: var(--cyan);
+      color: #000; border: none; border-radius: 12px;
+      font-family: inherit; font-size: .9rem; font-weight: 700;
+      cursor: pointer; transition: all .2s;
+    }
+    .btn-watch:hover { background: var(--cyan2); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(6,182,212,.35); }
+    .btn-ghost {
+      display: flex; align-items: center; gap: .6rem;
+      padding: .75rem 2rem; background: rgba(255,255,255,.08);
+      color: #fff; border: 1px solid rgba(255,255,255,.15); border-radius: 12px;
+      font-family: inherit; font-size: .9rem; font-weight: 600;
+      cursor: pointer; transition: all .2s; backdrop-filter: blur(8px);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,.15); transform: translateY(-2px); }
+
+    /* hero thumb strip */
+    .hero-thumbs {
+      display: flex; flex-direction: column; gap: .6rem; align-self: flex-end; flex-shrink: 0;
+    }
+    .hero-thumb {
+      width: 64px; height: 88px; border-radius: 8px; overflow: hidden;
+      border: 2px solid transparent; cursor: pointer;
+      transition: border-color .2s, transform .2s;
+      flex-shrink: 0;
+    }
+    .hero-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-thumb.active, .hero-thumb:hover { border-color: var(--cyan); transform: scale(1.06); }
+
+    /* ── Section layout ── */
+    .section {
+      max-width: 1400px; margin: 0 auto;
+      padding: 0 1.5rem 3.5rem;
+    }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .section-head h2 { font-size: 1.4rem; font-weight: 700; }
+    .see-all {
+      display: flex; align-items: center; gap: .3rem;
+      color: var(--cyan); font-size: .82rem; font-weight: 600;
+      cursor: pointer; background: none; border: none;
+      font-family: inherit; transition: gap .2s;
+    }
+    .see-all:hover { gap: .55rem; }
+
+    /* ── Card ── */
+    .cards-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      position: relative; border-radius: 14px; overflow: hidden;
+      cursor: pointer; aspect-ratio: 2/3;
+      background: var(--bg2);
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    .card:hover { transform: scale(1.06) translateY(-4px); z-index: 2; }
+    .card img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform .4s;
+    }
+    .card:hover img { transform: scale(1.08); }
+    .card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,.92) 0%, rgba(0,0,0,.4) 50%, transparent 100%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: .85rem; opacity: 0; transition: opacity .3s;
+    }
+    .card:hover .card-overlay { opacity: 1; }
+    .card-title { font-size: .8rem; font-weight: 700; margin-bottom: .3rem; }
+    .card-meta { font-size: .7rem; color: #94a3b8; display: flex; align-items: center; gap: .3rem; }
+    .card-meta .star { color: var(--gold); }
+    .card-actions { display: flex; gap: .4rem; margin-bottom: .5rem; }
+    .c-btn {
+      width: 32px; height: 32px; border-radius: 50%; border: none;
+      display: grid; place-items: center; font-size: .75rem;
+      cursor: pointer; transition: transform .15s, background .2s;
+    }
+    .c-btn:hover { transform: scale(1.15); }
+    .c-btn.play { background: var(--cyan); color: #000; }
+    .c-btn.like { background: rgba(255,255,255,.15); color: #fff; }
+    .c-btn.like.liked { background: var(--red); }
+    .c-btn.add  { background: rgba(255,255,255,.15); color: #fff; }
+    .card-badge {
+      position: absolute; top: .55rem; left: .55rem;
+      padding: .2rem .55rem; border-radius: 6px;
+      font-size: .65rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .04em; z-index: 2;
+    }
+    .card-badge.new    { background: var(--cyan);    color: #000; }
+    .card-badge.hot    { background: var(--red);     color: #fff; }
+    .card-badge.top    { background: var(--gold);    color: #000; }
+
+    /* rating pill on card */
+    .card-rating {
+      position: absolute; top: .55rem; right: .55rem;
+      background: rgba(0,0,0,.75); border-radius: 6px;
+      padding: .2rem .45rem; font-size: .65rem; font-weight: 700;
+      display: flex; align-items: center; gap: .2rem; color: var(--gold);
+      z-index: 2;
+    }
+
+    /* ── Featured (wider cards) ── */
+    .featured-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .featured-card {
+      border-radius: 14px; overflow: hidden; position: relative;
+      aspect-ratio: 16/9; cursor: pointer; background: var(--bg2);
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    .featured-card:hover { transform: scale(1.04) translateY(-3px); z-index: 2; }
+    .featured-card img { width: 100%; height: 100%; object-fit: cover; }
+    .featured-card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,.88) 0%, transparent 60%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 1rem;
+    }
+    .featured-card-title { font-size: .85rem; font-weight: 700; }
+    .featured-card-sub { font-size: .72rem; color: #94a3b8; margin-top: .2rem; }
+
+    /* ── Genre chips ── */
+    .genres-row {
+      display: flex; flex-wrap: wrap; gap: .75rem;
+    }
+    .genre-chip {
+      display: flex; align-items: center; gap: .5rem;
+      padding: .6rem 1.25rem; border-radius: 12px;
+      background: var(--bg3); border: 1px solid var(--border);
+      font-size: .82rem; font-weight: 600; cursor: pointer;
+      transition: all .2s;
+    }
+    .genre-chip:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(6,182,212,.08); }
+    .genre-chip .gi { font-size: 1rem; }
+
+    /* ── Modal overlay ── */
+    .modal {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(5,8,18,.85); backdrop-filter: blur(14px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .3s;
+      padding: 1rem;
+    }
+    .modal.open { opacity: 1; pointer-events: all; }
+    .modal-box {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 20px; width: 100%; max-width: 440px;
+      padding: 2.5rem 2rem; position: relative;
+      box-shadow: 0 40px 80px rgba(0,0,0,.6);
+      transform: translateY(24px) scale(.96);
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1), opacity .3s;
+      opacity: 0;
+    }
+    .modal.open .modal-box { transform: translateY(0) scale(1); opacity: 1; }
+
+    .modal-close {
+      position: absolute; top: 1rem; right: 1rem;
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--bg3); border: 1px solid var(--border);
+      color: #94a3b8; cursor: pointer; font-size: .9rem;
+      display: grid; place-items: center; transition: color .2s, background .2s;
+    }
+    .modal-close:hover { color: #fff; background: var(--bg3); border-color: var(--red); }
+
+    .modal-logo {
+      display: flex; align-items: center; gap: .5rem; margin-bottom: 1.75rem;
+    }
+    .modal-logo .li {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--cyan), #6366f1);
+      border-radius: 8px; display: grid; place-items: center;
+      font-size: 14px; color: #fff;
+    }
+    .modal-logo span { font-size: .95rem; font-weight: 700; }
+
+    .modal h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: .4rem; }
+    .modal p.sub { font-size: .85rem; color: #64748b; margin-bottom: 1.75rem; }
+
+    .tabs-auth {
+      display: flex; gap: 0; margin-bottom: 1.75rem;
+      border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+    }
+    .tab-auth {
+      flex: 1; padding: .55rem; text-align: center; cursor: pointer;
+      font-size: .85rem; font-weight: 600; transition: all .2s;
+      background: none; border: none; font-family: inherit; color: #64748b;
+    }
+    .tab-auth.active { background: var(--cyan); color: #000; }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group label {
+      display: block; font-size: .78rem; font-weight: 600;
+      color: #94a3b8; margin-bottom: .4rem;
+    }
+    .form-group input {
+      width: 100%; padding: .7rem 1rem;
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 10px; color: #f1f5f9; font-family: inherit; font-size: .875rem;
+      outline: none; transition: border-color .2s, box-shadow .2s;
+    }
+    .form-group input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(6,182,212,.15);
+    }
+    .form-group input.error { border-color: var(--red); }
+    .form-group .err-msg {
+      font-size: .73rem; color: var(--red); margin-top: .3rem; display: none;
+    }
+    .form-group.has-error .err-msg { display: block; }
+    .form-group.has-error input { border-color: var(--red); }
+
+    .form-row { display: flex; gap: .75rem; }
+    .form-row .form-group { flex: 1; }
+
+    .pass-wrap { position: relative; }
+    .pass-wrap input { padding-right: 2.75rem; }
+    .eye-btn {
+      position: absolute; right: .75rem; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: #64748b; cursor: pointer;
+      font-size: .85rem; padding: .25rem; transition: color .2s;
+    }
+    .eye-btn:hover { color: #fff; }
+
+    .form-check {
+      display: flex; align-items: center; gap: .5rem;
+      font-size: .8rem; color: #94a3b8; margin-bottom: 1.25rem;
+    }
+    .form-check a { color: var(--cyan); text-decoration: none; }
+    .form-check input[type="checkbox"] {
+      width: 16px; height: 16px; accent-color: var(--cyan); cursor: pointer;
+    }
+
+    .btn-submit {
+      width: 100%; padding: .8rem; background: var(--cyan);
+      color: #000; border: none; border-radius: 10px;
+      font-family: inherit; font-size: .9rem; font-weight: 700;
+      cursor: pointer; transition: background .2s, transform .15s, box-shadow .2s;
+      margin-bottom: 1rem;
+    }
+    .btn-submit:hover {
+      background: var(--cyan2); transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(6,182,212,.35);
+    }
+
+    .divider {
+      display: flex; align-items: center; gap: .75rem;
+      margin: 1rem 0; color: #475569; font-size: .78rem;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    .social-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    .social-btn {
+      display: flex; align-items: center; justify-content: center; gap: .5rem;
+      padding: .6rem; border-radius: 10px;
+      background: var(--bg3); border: 1px solid var(--border);
+      color: #94a3b8; font-family: inherit; font-size: .82rem; font-weight: 600;
+      cursor: pointer; transition: all .2s;
+    }
+    .social-btn:hover { border-color: var(--cyan); color: #fff; background: rgba(6,182,212,.08); }
+
+    .switch-auth { text-align: center; font-size: .8rem; color: #64748b; margin-top: .75rem; }
+    .switch-auth a { color: var(--cyan); text-decoration: none; font-weight: 600; cursor: pointer; }
+    .switch-auth a:hover { text-decoration: underline; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 12px; padding: .85rem 1.5rem;
+      font-size: .85rem; font-weight: 600; z-index: 300;
+      display: flex; align-items: center; gap: .6rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,.5);
+      transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+      min-width: 260px; max-width: 340px; text-align: center;
+      justify-content: center;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    #toast.success { border-color: #10b981; color: #10b981; }
+    #toast.error   { border-color: var(--red); color: var(--red); }
+    #toast.info    { border-color: var(--cyan); color: var(--cyan); }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--bg1); border-top: 1px solid var(--border);
+      padding: 3rem 1.5rem 2rem;
+    }
+    .footer-inner {
+      max-width: 1400px; margin: 0 auto;
+    }
+    .footer-top {
+      display: grid; grid-template-columns: 2fr repeat(3, 1fr);
+      gap: 2.5rem; margin-bottom: 2.5rem;
+    }
+    .footer-brand p { font-size: .83rem; color: #64748b; margin-top: .75rem; max-width: 240px; line-height: 1.7; }
+    .footer-col h4 { font-size: .85rem; font-weight: 700; margin-bottom: 1rem; color: #f1f5f9; }
+    .footer-col a {
+      display: block; color: #64748b; text-decoration: none;
+      font-size: .82rem; margin-bottom: .55rem; transition: color .2s;
+    }
+    .footer-col a:hover { color: var(--cyan); }
+    .footer-bottom {
+      border-top: 1px solid var(--border); padding-top: 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem;
+      font-size: .78rem; color: #475569;
+    }
+    .social-icons { display: flex; gap: .6rem; }
+    .soc-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--bg3); border: 1px solid var(--border);
+      display: grid; place-items: center; cursor: pointer;
+      color: #64748b; font-size: .82rem; transition: all .2s;
+    }
+    .soc-icon:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    /* ── Responsive ── */
+    @media (max-width: 1024px) {
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .search-wrap { display: none; }
+      .ham { display: grid; place-items: center; }
+      .hero-thumbs { display: none; }
+      .featured-row { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .cards-row { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+      .featured-row { grid-template-columns: 1fr 1fr; }
+      .footer-top { grid-template-columns: 1fr; }
+      .social-btns { grid-template-columns: 1fr; }
+      .form-row { flex-direction: column; }
+      .hero-title { font-size: 2rem; }
+      .hero-desc { display: none; }
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fu { animation: fadeUp .6s ease both; }
+    .fu-1 { animation-delay: .1s; }
+    .fu-2 { animation-delay: .2s; }
+    .fu-3 { animation-delay: .3s; }
+    .fu-4 { animation-delay: .4s; }
+
+    /* Skeleton loader */
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg2) 25%, var(--bg3) 50%, var(--bg2) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 14px;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Watchlist heart pulse */
+    @keyframes heartPulse {
+      0%,100% { transform: scale(1); }
+      40%     { transform: scale(1.35); }
+    }
+    .like-pulse { animation: heartPulse .4s ease; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════════════════════ -->
+<header id="header">
+  <div class="header-inner">
+    <!-- Logo -->
+    <a href="#" class="logo">
+      <div class="logo-icon"><i class="fa-solid fa-play"></i></div>
+      <span class="logo-text">Cinema<span style="color:var(--cyan)">Stream</span></span>
+    </a>
+
+    <!-- Nav -->
+    <ul class="nav-links">
+      <li><a href="#" class="active">Home</a></li>
+      <li><a href="#series">Series</a></li>
+      <li><a href="#movies">Movies</a></li>
+      <li><a href="#store">Store</a></li>
+    </ul>
+
+    <!-- Search -->
+    <div class="search-wrap">
+      <i class="fa-solid fa-magnifying-glass si"></i>
+      <input type="text" id="searchInput" placeholder="Search movies, series…" autocomplete="off"/>
+      <div class="search-dropdown" id="searchDropdown"></div>
+    </div>
+
+    <!-- Right actions -->
+    <div class="h-actions">
+      <button class="icon-btn" title="Search" onclick="document.getElementById('searchInput').focus()">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </button>
+      <button class="icon-btn" title="Notifications" onclick="showToast('No new notifications','info')">
+        <i class="fa-regular fa-bell"></i>
+      </button>
+      <button class="btn-primary" id="signinBtn">Sign In</button>
+      <button class="icon-btn ham" id="hamBtn">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Nav -->
+<nav id="mobile-nav">
+  <a href="#" onclick="closeMobileNav()">Home</a>
+  <a href="#series" onclick="closeMobileNav()">Series</a>
+  <a href="#movies" onclick="closeMobileNav()">Movies</a>
+  <a href="#store" onclick="closeMobileNav()">Store</a>
+  <button class="btn-primary" onclick="closeMobileNav(); openModal()">Sign In</button>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════════════ -->
+<section id="hero">
+  <div id="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-badge fu fu-1"><i class="fa-solid fa-fire"></i> Featured Today</div>
+      <h1 class="hero-title fu fu-2" id="hero-title">Dune: Part Two</h1>
+      <div class="hero-meta fu fu-3" id="hero-meta">
+        <span class="rating"><i class="fa-solid fa-star"></i> 8.8</span>
+        <span class="dot"></span>
+        <span>2024</span>
+        <span class="dot"></span>
+        <span>2h 46m</span>
+        <span class="dot"></span>
+        <span>Sci-Fi · Adventure</span>
+      </div>
+      <p class="hero-desc fu fu-3" id="hero-desc">
+        Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family. He must choose between the love of his life and the fate of the universe.
+      </p>
+      <div class="hero-btns fu fu-4">
+        <button class="btn-watch" onclick="watchHero()">
+          <i class="fa-solid fa-play"></i> Watch Now
+        </button>
+        <button class="btn-ghost" onclick="addToListHero()">
+          <i class="fa-regular fa-bookmark"></i> My List
+        </button>
+      </div>
+    </div>
+
+    <!-- Thumbnail strip -->
+    <div class="hero-thumbs" id="heroThumbs"></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     CONTENT SECTIONS
+══════════════════════════════════════════════════════════ -->
+<main style="padding-top:2.5rem;">
+
+  <!-- New Releases -->
+  <div class="section" id="movies">
+    <div class="section-head">
+      <h2>🎬 New Releases</h2>
+      <button class="see-all" onclick="showToast('Loading all new releases…','info')">
+        See all <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+    <div class="cards-row" id="newReleasesGrid"></div>
+  </div>
+
+  <!-- Series -->
+  <div class="section" id="series">
+    <div class="section-head">
+      <h2>📺 Popular Series</h2>
+      <button class="see-all" onclick="showToast('Loading all series…','info')">
+        See all <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+    <div class="cards-row" id="seriesGrid"></div>
+  </div>
+
+  <!-- Featured / Wide cards -->
+  <div class="section">
+    <div class="section-head">
+      <h2>🔥 Trending This Week</h2>
+      <button class="see-all" onclick="showToast('Loading trending…','info')">
+        See all <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+    <div class="featured-row" id="trendingGrid"></div>
+  </div>
+
+  <!-- Recent Documentaries -->
+  <div class="section">
+    <div class="section-head">
+      <h2>🎥 Recent Documentaries</h2>
+      <button class="see-all" onclick="showToast('Loading documentaries…','info')">
+        See all <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+    <div class="cards-row" id="docsGrid"></div>
+  </div>
+
+  <!-- Genres -->
+  <div class="section" id="store">
+    <div class="section-head">
+      <h2>🎭 Browse Genres</h2>
+    </div>
+    <div class="genres-row" id="genresRow"></div>
+  </div>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo" style="text-decoration:none;pointer-events:none;">
+          <div class="logo-icon"><i class="fa-solid fa-play"></i></div>
+          <span class="logo-text">Cinema<span style="color:var(--cyan)">Stream</span></span>
+        </div>
+        <p>Your premium destination for movies, series & documentaries. Stream anywhere, anytime.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="#">About Us</a>
+        <a href="#">Careers</a>
+        <a href="#">Press</a>
+        <a href="#">Blog</a>
+      </div>
+      <div class="footer-col">
+        <h4>Content</h4>
+        <a href="#">Movies</a>
+        <a href="#">TV Shows</a>
+        <a href="#">Documentaries</a>
+        <a href="#">New & Popular</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="#">Help Center</a>
+        <a href="#">Contact Us</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2024 CinemaStream. All rights reserved.</span>
+      <div class="social-icons">
+        <div class="soc-icon" onclick="showToast('Follow us on Facebook!','info')"><i class="fab fa-facebook-f"></i></div>
+        <div class="soc-icon" onclick="showToast('Follow us on X!','info')"><i class="fab fa-x-twitter"></i></div>
+        <div class="soc-icon" onclick="showToast('Follow us on Instagram!','info')"><i class="fab fa-instagram"></i></div>
+        <div class="soc-icon" onclick="showToast('Follow us on YouTube!','info')"><i class="fab fa-youtube"></i></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════════════════════
+     AUTH MODAL
+══════════════════════════════════════════════════════════ -->
+<div class="modal" id="authModal" onclick="handleModalClick(event)">
+  <div class="modal-box" id="modalBox">
+    <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+
+    <div class="modal-logo">
+      <div class="li"><i class="fa-solid fa-play"></i></div>
+      <span>Cinema<span style="color:var(--cyan)">Stream</span></span>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-auth">
+      <button class="tab-auth active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+      <button class="tab-auth" id="tabReg" onclick="switchTab('register')">Sign Up</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in to continue watching</p>
+
+      <div class="form-group" id="fgEmail">
+        <label>Email address</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com" oninput="clearErr('fgEmail')"/>
+        <div class="err-msg" id="errLoginEmail">Please enter a valid email address.</div>
+      </div>
+
+      <div class="form-group" id="fgPass">
+        <label>Password</label>
+        <div class="pass-wrap">
+          <input type="password" id="loginPass" placeholder="Min. 6 characters" oninput="clearErr('fgPass')"/>
+          <button class="eye-btn" onclick="toggleEye('loginPass', this)"><i class="fa-regular fa-eye"></i></button>
+        </div>
+        <div class="err-msg" id="errLoginPass">Password must be at least 6 characters.</div>
+      </div>
+
+      <div class="form-check">
+        <input type="checkbox" id="remember"/>
+        <label for="remember">Remember me &nbsp;·&nbsp; <a href="#" onclick="return false">Forgot password?</a></label>
+      </div>
+
+      <button class="btn-submit" onclick="submitLogin()">Sign In</button>
+
+      <div class="divider">or continue with</div>
+      <div class="social-btns">
+        <button class="social-btn" onclick="showToast('Google sign-in coming soon!','info')">
+          <i class="fab fa-google"></i> Google
+        </button>
+        <button class="social-btn" onclick="showToast('Apple sign-in coming soon!','info')">
+          <i class="fab fa-apple"></i> Apple
+        </button>
+      </div>
+      <div class="switch-auth">Don't have an account? <a onclick="switchTab('register')">Sign Up</a></div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerForm" style="display:none;">
+      <h2>Create account</h2>
+      <p class="sub">Join CinemaStream for free</p>
+
+      <div class="form-row">
+        <div class="form-group" id="fgFirst">
+          <label>First name</label>
+          <input type="text" id="regFirst" placeholder="John" oninput="clearErr('fgFirst')"/>
+          <div class="err-msg">First name is required.</div>
+        </div>
+        <div class="form-group" id="fgLast">
+          <label>Last name</label>
+          <input type="text" id="regLast" placeholder="Doe" oninput="clearErr('fgLast')"/>
+          <div class="err-msg">Last name is required.</div>
+        </div>
+      </div>
+
+      <div class="form-group" id="fgRegEmail">
+        <label>Email address</label>
+        <input type="email" id="regEmail" placeholder="you@example.com" oninput="clearErr('fgRegEmail')"/>
+        <div class="err-msg">Please enter a valid email address.</div>
+      </div>
+
+      <div class="form-group" id="fgRegPass">
+        <label>Password</label>
+        <div class="pass-wrap">
+          <input type="password" id="regPass" placeholder="Min. 6 characters" oninput="clearErr('fgRegPass')"/>
+          <button class="eye-btn" onclick="toggleEye('regPass', this)"><i class="fa-regular fa-eye"></i></button>
+        </div>
+        <div class="err-msg">Password must be at least 6 characters.</div>
+      </div>
+
+      <div class="form-group" id="fgConfPass">
+        <label>Confirm Password</label>
+        <div class="pass-wrap">
+          <input type="password" id="confPass" placeholder="Repeat password" oninput="clearErr('fgConfPass')"/>
+          <button class="eye-btn" onclick="toggleEye('confPass', this)"><i class="fa-regular fa-eye"></i></button>
+        </div>
+        <div class="err-msg" id="errConfPass">Passwords do not match.</div>
+      </div>
+
+      <div class="form-check">
+        <input type="checkbox" id="terms"/>
+        <label for="terms">I agree to the <a href="#" onclick="return false">Terms of Service</a> &amp; <a href="#" onclick="return false">Privacy Policy</a></label>
+      </div>
+
+      <button class="btn-submit" onclick="submitRegister()">Create Account</button>
+
+      <div class="divider">or sign up with</div>
+      <div class="social-btns">
+        <button class="social-btn" onclick="showToast('Google sign-up coming soon!','info')">
+          <i class="fab fa-google"></i> Google
+        </button>
+        <button class="social-btn" onclick="showToast('Apple sign-up coming soon!','info')">
+          <i class="fab fa-apple"></i> Apple
+        </button>
+      </div>
+      <div class="switch-auth">Already have an account? <a onclick="switchTab('login')">Sign In</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     TOAST
+══════════════════════════════════════════════════════════ -->
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════════════ -->
+<script>
+/* ─────────────── DATA ─────────────── */
+const HERO_MOVIES = [
+  {
+    title: 'Dune: Part Two',
+    year: '2024', duration: '2h 46m', genre: 'Sci-Fi · Adventure', rating: '8.8',
+    desc: 'Paul Atreides unites with the Fremen while on a path of revenge against those who destroyed his family, facing a choice between the love of his life and the fate of the universe.',
+    bg: 'https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1800&h=900&fit=crop',
+    thumb: 'https://images.unsplash.com/photo-1506157786151-b8491531f063?w=200&h=300&fit=crop'
+  },
+  {
+    title: 'Oppenheimer',
+    year: '2023', duration: '3h 0m', genre: 'Drama · History', rating: '8.9',
+    desc: 'The story of J. Robert Oppenheimer and his role in the development of the atomic bomb during World War II — and the moral weight that followed.',
+    bg: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=1800&h=900&fit=crop',
+    thumb: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=200&h=300&fit=crop'
+  },
+  {
+    title: 'The Batman',
+    year: '2022', duration: '2h 56m', genre: 'Action · Crime', rating: '7.9',
+    desc: 'In his second year as Batman, Bruce Wayne investigates Gotham\'s corruption when a sadistic killer known as the Riddler targets the city\'s elite.',
+    bg: 'https://images.unsplash.com/photo-1535378917042-10a22c95931a?w=1800&h=900&fit=crop',
+    thumb: 'https://images.unsplash.com/photo-1535378917042-10a22c95931a?w=200&h=300&fit=crop'
+  },
+  {
+    title: 'Interstellar',
+    year: '2014', duration: '2h 49m', genre: 'Sci-Fi · Drama', rating: '8.7',
+    desc: 'A team of explorers travel through a wormhole in space in an attempt to ensure humanity\'s survival on a dying Earth.',
+    bg: 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=1800&h=900&fit=crop',
+    thumb: 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=200&h=300&fit=crop'
+  }
+];
+
+const NEW_RELEASES = [
+  { id:1, title:'Dune: Part Two',    year:2024, rating:'8.8', genre:'Sci-Fi',    badge:'new', img:'https://images.unsplash.com/photo-1506157786151-b8491531f063?w=400&h=600&fit=crop' },
+  { id:2, title:'Oppenheimer',       year:2023, rating:'8.9', genre:'Drama',     badge:'top', img:'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&h=600&fit=crop' },
+  { id:3, title:'Killers of the…',   year:2023, rating:'7.8', genre:'Crime',     badge:'new', img:'https://images.unsplash.com/photo-1533613220915-121e63e29e6f?w=400&h=600&fit=crop' },
+  { id:4, title:'Godzilla × Kong',   year:2024, rating:'6.5', genre:'Action',    badge:'hot', img:'https://images.unsplash.com/photo-1485846234645-a62644f84728?w=400&h=600&fit=crop' },
+  { id:5, title:'Poor Things',       year:2023, rating:'8.0', genre:'Fantasy',   badge:'new', img:'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=400&h=600&fit=crop' },
+  { id:6, title:'The Zone of Interest',year:2023,rating:'7.4',genre:'Drama',     badge:'top', img:'https://images.unsplash.com/photo-1536440936694-fe6433bf51d4?w=400&h=600&fit=crop' },
+  { id:7, title:'Wonka',             year:2023, rating:'7.0', genre:'Fantasy',   badge:'new', img:'https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=400&h=600&fit=crop' },
+  { id:8, title:'Society of the…',  year:2023, rating:'8.1', genre:'Drama',     badge:'top', img:'https://images.unsplash.com/photo-1485095329183-d0dba0491641?w=400&h=600&fit=crop' }
+];
+
+const SERIES = [
+  { id:11, title:'House of the Dragon', year:2022, rating:'8.4', genre:'Fantasy',  badge:'hot', img:'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=400&h=600&fit=crop' },
+  { id:12, title:'The Last of Us',      year:2023, rating:'8.8', genre:'Drama',    badge:'top', img:'https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?w=400&h=600&fit=crop' },
+  { id:13, title:'Wednesday',           year:2022, rating:'7.9', genre:'Comedy',   badge:'hot', img:'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=400&h=600&fit=crop' },
+  { id:14, title:'Succession',          year:2023, rating:'8.9', genre:'Drama',    badge:'top', img:'https://images.unsplash.com/photo-1485095329183-d0dba0491641?w=400&h=600&fit=crop' },
+  { id:15, title:'Stranger Things',     year:2022, rating:'8.7', genre:'Sci-Fi',   badge:'hot', img:'https://images.unsplash.com/photo-1474624528acfe335fd06db6a5ee32b2?w=400&h=600&fit=crop' },
+  { id:16, title:'Severance',           year:2022, rating:'8.7', genre:'Thriller', badge:'new', img:'https://images.unsplash.com/photo-1470814716159-e389f8712fda?w=400&h=600&fit=crop' },
+  { id:17, title:'The Bear',            year:2023, rating:'8.5', genre:'Drama',    badge:'new', img:'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=400&h=600&fit=crop' },
+  { id:18, title:'Andor',               year:2022, rating:'8.4', genre:'Sci-Fi',   badge:'top', img:'https://images.unsplash.com/photo-1446776653964-20c1d3a81b06?w=400&h=600&fit=crop' }
+];
+
+const TRENDING = [
+  { id:21, title:'Avatar: The Way of Water', sub:'James Cameron · 2022', img:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=640&h=360&fit=crop' },
+  { id:22, title:'Top Gun: Maverick',        sub:'Joseph Kosinski · 2022', img:'https://images.unsplash.com/photo-1464037866556-6812c9d1c72e?w=640&h=360&fit=crop' },
+  { id:23, title:'Everything Everywhere',    sub:'Daniels · 2022',        img:'https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=640&h=360&fit=crop' },
+  { id:24, title:'The Holdovers',            sub:'Alexander Payne · 2023', img:'https://images.unsplash.com/photo-1485058949403-9b4fd7b8c1ca?w=640&h=360&fit=crop' },
+  { id:25, title:'Saltburn',                 sub:'Emerald Fennell · 2023', img:'https://images.unsplash.com/photo-1518310383802-640c2de311b6?w=640&h=360&fit=crop' },
+  { id:26, title:'Past Lives',               sub:'Celine Song · 2023',     img:'https://images.unsplash.com/photo-1521119989659-a83eee488004?w=640&h=360&fit=crop' }
+];
+
+const DOCS = [
+  { id:31, title:'Planet Earth III',    year:2023, rating:'9.3', genre:'Nature',  badge:'new', img:'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400&h=600&fit=crop' },
+  { id:32, title:'Beckham',             year:2023, rating:'8.2', genre:'Sports',  badge:'hot', img:'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400&h=600&fit=crop' },
+  { id:33, title:'The Deepest Breath',  year:2023, rating:'7.9', genre:'Sports',  badge:'new', img:'https://images.unsplash.com/photo-1499346030926-9a72daac6c63?w=400&h=600&fit=crop' },
+  { id:34, title:'Unknown: Cave Lion',  year:2024, rating:'8.0', genre:'Nature',  badge:'new', img:'https://images.unsplash.com/photo-1518273904836-9c1c8ac4dcea?w=400&h=600&fit=crop' },
+  { id:35, title:'Pepsi, Where\'s My Jet?',year:2022,rating:'7.6',genre:'Business',badge:'top', img:'https://images.unsplash.com/photo-1574169208507-84376144848b?w=400&h=600&fit=crop' },
+  { id:36, title:'My Imaginary Country', year:2022, rating:'7.5', genre:'Politics', badge:'new', img:'https://images.unsplash.com/photo-1533613220915-121e63e29e6f?w=400&h=600&fit=crop' }
+];
+
+const GENRES = [
+  { label:'Action',    icon:'⚡' }, { label:'Drama',     icon:'🎭' },
+  { label:'Comedy',    icon:'😂' }, { label:'Horror',    icon:'👻' },
+  { label:'Sci-Fi',    icon:'🚀' }, { label:'Fantasy',   icon:'✨' },
+  { label:'Romance',   icon:'💕' }, { label:'Thriller',  icon:'🔪' },
+  { label:'Animation', icon:'🎨' }, { label:'Crime',     icon:'🕵️' },
+  { label:'Documentary',icon:'🎥'}, { label:'History',   icon:'📜' }
+];
+
+/* ─────────────── STATE ─────────────── */
+let likedIds = new Set(JSON.parse(localStorage.getItem('cs_liked') || '[]'));
+let savedIds = new Set(JSON.parse(localStorage.getItem('cs_saved') || '[]'));
+let currentHero = 0;
+let heroInterval;
+
+/* ─────────────── HERO ─────────────── */
+function renderHero(idx) {
+  const h = HERO_MOVIES[idx];
+  document.getElementById('hero-bg').style.backgroundImage = `url('${h.bg}')`;
+  document.getElementById('hero-title').textContent = h.title;
+  document.getElementById('hero-desc').textContent = h.desc;
+  const meta = document.getElementById('hero-meta');
+  meta.innerHTML = `
+    <span class="rating"><i class="fa-solid fa-star"></i> ${h.rating}</span>
+    <span class="dot"></span><span>${h.year}</span>
+    <span class="dot"></span><span>${h.duration}</span>
+    <span class="dot"></span><span>${h.genre}</span>
+  `;
+  document.querySelectorAll('.hero-thumb').forEach((t, i) => {
+    t.classList.toggle('active', i === idx);
+  });
+}
+
+function buildHeroThumbs() {
+  const container = document.getElementById('heroThumbs');
+  HERO_MOVIES.forEach((h, i) => {
+    const d = document.createElement('div');
+    d.className = 'hero-thumb' + (i === 0 ? ' active' : '');
+    d.innerHTML = `<img src="${h.thumb}" alt="${h.title}" loading="lazy"/>`;
+    d.onclick = () => { currentHero = i; renderHero(i); resetHeroTimer(); };
+    container.appendChild(d);
+  });
+}
+
+function resetHeroTimer() {
+  clearInterval(heroInterval);
+  heroInterval = setInterval(() => {
+    currentHero = (currentHero + 1) % HERO_MOVIES.length;
+    renderHero(currentHero);
+  }, 5000);
+}
+
+function watchHero() {
+  const h = HERO_MOVIES[currentHero];
+  showToast(`▶ Now playing: ${h.title}`, 'success');
+}
+
+function addToListHero() {
+  const h = HERO_MOVIES[currentHero];
+  showToast(`✔ "${h.title}" added to My List`, 'success');
+}
+
+/* ─────────────── CARDS ─────────────── */
+function buildCard(movie) {
+  const liked = likedIds.has(movie.id);
+  const saved = savedIds.has(movie.id);
+  const badgeHtml = movie.badge
+    ? `<div class="card-badge ${movie.badge}">${movie.badge.toUpperCase()}</div>` : '';
+  return `
+    <div class="card" data-id="${movie.id}">
+      <img src="${movie.img}" alt="${movie.title}" loading="lazy"/>
+      <div class="card-rating"><i class="fa-solid fa-star"></i> ${movie.rating}</div>
+      ${badgeHtml}
+      <div class="card-overlay">
+        <div class="card-actions">
+          <button class="c-btn play" onclick="playMovie(${movie.id},'${escQ(movie.title)}')">
+            <i class="fa-solid fa-play"></i>
+          </button>
+          <button class="c-btn like ${liked?'liked':''}" id="like-${movie.id}"
+            onclick="toggleLike(${movie.id},'${escQ(movie.title)}',this)">
+            <i class="fa-${liked?'solid':'regular'} fa-heart"></i>
+          </button>
+          <button class="c-btn add" onclick="saveMovie(${movie.id},'${escQ(movie.title)}')">
+            <i class="fa-${saved?'solid':'regular'} fa-bookmark"></i>
+          </button>
+        </div>
+        <div class="card-title">${movie.title}</div>
+        <div class="card-meta">
+          <span class="star">★</span>${movie.rating}
+          <span style="margin-left:.3rem">${movie.year}</span>
+          <span>· ${movie.genre}</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function buildFeaturedCard(item) {
+  return `
+    <div class="featured-card" onclick="showToast('▶ Playing: ${escQ(item.title)}','success')">
+      <img src="${item.img}" alt="${item.title}" loading="lazy"/>
+      <div class="featured-card-overlay">
+        <div class="featured-card-title">${item.title}</div>
+        <div class="featured-card-sub">${item.sub}</div>
+      </div>
+    </div>`;
+}
+
+function buildGenreChip(g) {
+  return `<button class="genre-chip" onclick="filterGenre('${g.label}')">
+    <span class="gi">${g.icon}</span>${g.label}
+  </button>`;
+}
+
+/* ─────────────── ACTIONS ─────────────── */
+function playMovie(id, title) {
+  showToast(`▶ Now playing: ${title}`, 'success');
+}
+
+function toggleLike(id, title, btn) {
+  if (likedIds.has(id)) {
+    likedIds.delete(id);
+    btn.classList.remove('liked');
+    btn.innerHTML = '<i class="fa-regular fa-heart"></i>';
+    showToast(`💔 Removed from favourites`, 'info');
+  } else {
+    likedIds.add(id);
+    btn.classList.add('liked');
+    btn.innerHTML = '<i class="fa-solid fa-heart"></i>';
+    btn.classList.add('like-pulse');
+    btn.addEventListener('animationend', () => btn.classList.remove('like-pulse'), { once: true });
+    showToast(`❤️ Added "${title}" to favourites`, 'success');
+  }
+  localStorage.setItem('cs_liked', JSON.stringify([...likedIds]));
+}
+
+function saveMovie(id, title) {
+  savedIds.add(id);
+  localStorage.setItem('cs_saved', JSON.stringify([...savedIds]));
+  showToast(`🔖 "${title}" saved to My List`, 'success');
+}
+
+function filterGenre(genre) {
+  showToast(`🎭 Filtering: ${genre}`, 'info');
+}
+
+/* ─────────────── SEARCH ─────────────── */
+const ALL = [...NEW_RELEASES, ...SERIES, ...DOCS];
+function escQ(s) { return s.replace(/'/g, "\\'"); }
+
+document.getElementById('searchInput').addEventListener('input', function() {
+  const q = this.value.trim().toLowerCase();
+  const dd = document.getElementById('searchDropdown');
+  if (!q) { dd.classList.remove('open'); return; }
+  const hits = ALL.filter(m => m.title.toLowerCase().includes(q)).slice(0, 5);
+  if (!hits.length) { dd.classList.remove('open'); return; }
+  dd.innerHTML = hits.map(m => `
+    <div class="sdrop-item" onclick="playMovie(${m.id},'${escQ(m.title)}');document.getElementById('searchInput').value='${escQ(m.title)}';document.getElementById('searchDropdown').classList.remove('open')">
+      <img src="${m.img}" alt="${m.title}"/>
+      <div class="info"><p>${m.title}</p><span>${m.year} · ${m.genre}</span></div>
+    </div>`).join('');
+  dd.classList.add('open');
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrap'))
+    document.getElementById('searchDropdown').classList.remove('open');
+});
+
+/* ─────────────── MOBILE NAV ─────────────── */
+document.getElementById('hamBtn').onclick = () => {
+  document.getElementById('mobile-nav').classList.toggle('open');
+};
+function closeMobileNav() {
+  document.getElementById('mobile-nav').classList.remove('open');
+}
+
+/* ─────────────── MODAL ─────────────── */
+document.getElementById('signinBtn').onclick = openModal;
+
+function openModal() {
+  document.getElementById('authModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('authModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function handleModalClick(e) {
+  if (e.target === document.getElementById('authModal')) closeModal();
+}
+
+function switchTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('tabLogin').classList.toggle('active', isLogin);
+  document.getElementById('tabReg').classList.toggle('active', !isLogin);
+  document.getElementById('loginForm').style.display = isLogin ? '' : 'none';
+  document.getElementById('registerForm').style.display = isLogin ? 'none' : '';
+}
+
+function toggleEye(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  const isPass = inp.type === 'password';
+  inp.type = isPass ? 'text' : 'password';
+  btn.querySelector('i').className = isPass ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+}
+
+function setErr(groupId, show) {
+  document.getElementById(groupId).classList.toggle('has-error', show);
+}
+function clearErr(groupId) {
+  document.getElementById(groupId).classList.remove('has-error');
+}
+
+function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+/* ── Login submit ── */
+function submitLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  let ok = true;
+  if (!validEmail(email)) { setErr('fgEmail', true); ok = false; }
+  if (pass.length < 6)    { setErr('fgPass',  true); ok = false; }
+  if (!ok) return;
+  closeModal();
+  showToast('✅ Signed in successfully! Welcome back.', 'success');
+  document.getElementById('signinBtn').textContent = email.split('@')[0];
+}
+
+/* ── Register submit ── */
+function submitRegister() {
+  const first = document.getElementById('regFirst').value.trim();
+  const last  = document.getElementById('regLast').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass  = document.getElementById('regPass').value;
+  const conf  = document.getElementById('confPass').value;
+  const terms = document.getElementById('terms').checked;
+  let ok = true;
+  if (!first)            { setErr('fgFirst',   true); ok = false; }
+  if (!last)             { setErr('fgLast',    true); ok = false; }
+  if (!validEmail(email)){ setErr('fgRegEmail',true); ok = false; }
+  if (pass.length < 6)   { setErr('fgRegPass', true); ok = false; }
+  if (pass !== conf)     { setErr('fgConfPass',true); ok = false; }
+  if (!terms)            { showToast('Please accept the Terms of Service.', 'error'); ok = false; }
+  if (!ok) return;
+  closeModal();
+  showToast(`🎉 Welcome, ${first}! Account created.`, 'success');
+  document.getElementById('signinBtn').textContent = first;
+}
+
+/* ─────────────── TOAST ─────────────── */
+let toastTimer;
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = type;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+/* ─────────────── HEADER SCROLL ─────────────── */
+window.addEventListener('scroll', () => {
+  const h = document.getElementById('header');
+  if (window.scrollY > 60)
+    h.style.background = 'rgba(10,14,26,0.97)';
+  else
+    h.style.background = '';
+});
+
+/* ─────────────── KEYBOARD ─────────────── */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+/* ─────────────── INIT ─────────────── */
+function init() {
+  buildHeroThumbs();
+  renderHero(0);
+  resetHeroTimer();
+
+  document.getElementById('newReleasesGrid').innerHTML  = NEW_RELEASES.map(buildCard).join('');
+  document.getElementById('seriesGrid').innerHTML       = SERIES.map(buildCard).join('');
+  document.getElementById('trendingGrid').innerHTML     = TRENDING.map(buildFeaturedCard).join('');
+  document.getElementById('docsGrid').innerHTML         = DOCS.map(buildCard).join('');
+  document.getElementById('genresRow').innerHTML        = GENRES.map(buildGenreChip).join('');
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
